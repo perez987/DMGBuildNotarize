@@ -4,30 +4,12 @@ import XCTest
 
 @MainActor
 final class DMGBuildNotarizeTests: XCTestCase {
-    func testAppDeclaresAppleEventsUsageDescription() {
-        XCTAssertEqual(
+    func testAppNeedsNoFinderAutomation() {
+        XCTAssertNil(
             Bundle.main.object(
                 forInfoDictionaryKey: "NSAppleEventsUsageDescription"
-            ) as? String,
-            "DMGBuildNotarize uses Finder automation to create custom installer window layouts."
+            )
         )
-    }
-
-    func testAppleScriptRunnerPropagatesExecutionErrors() async {
-        do {
-            try await DefaultAppleScriptRunner().execute(
-                #"error "Deliberate test failure" number -2700"#
-            )
-            XCTFail("Expected the AppleScript execution error to be thrown")
-        } catch {
-            let error = error as NSError
-            XCTAssertEqual(error.domain, "NSAppleScript")
-            XCTAssertEqual(error.code, -2700)
-            XCTAssertEqual(
-                error.localizedDescription,
-                "Deliberate test failure"
-            )
-        }
     }
 
     func testAppBundleInfoLoadsRequiredMetadata() throws {
@@ -417,22 +399,114 @@ final class DMGBuildNotarizeTests: XCTestCase {
 
         XCTAssertLessThan(
             stages.firstIndex(of: .validateNotaryProfile)!,
-            stages.firstIndex(of: .stageVolume)!
+            stages.firstIndex(of: .buildDMG)!
         )
     }
 
-    func testDmgStagingCopiesAppAndApplicationsSymlink() throws {
+    func testPipelineBuildsDmgInOneStage() {
+        XCTAssertEqual(
+            PackagingPipeline(runner: MockProcessRunner()).stages,
+            [
+                .validateApp, .validateNotaryProfile, .buildDMG, .signDMG,
+                .notarize, .staple, .verify,
+            ]
+        )
+    }
+
+    func testAppdmgPrepareFillsBundledTemplate() throws {
+        let appURL = try makeFixtureApp(
+            displayName: "Fixture App",
+            version: "1.2.3"
+        )
+        let work = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: work) }
+        let dmgURL = work.appendingPathComponent("Fixture.dmg")
+
+        let invocation = try AppdmgBuilder.prepare(
+            appURL: appURL,
+            title: "A volume name that is far too long to fit",
+            dmgURL: dmgURL,
+            workDirectory: work
+        )
+        let spec = invocation.spec
+
+        XCTAssertEqual(invocation.dmgURL, dmgURL)
+        XCTAssertEqual(spec.title, "A volume name that is far t")
+        XCTAssertEqual(spec.title.count, AppdmgBuilder.maxTitleLength)
+        XCTAssertEqual(spec.iconSize, 128)
+        XCTAssertEqual(spec.format, "ULFO")
+        XCTAssertEqual(spec.filesystem, "APFS")
+        XCTAssertEqual(spec.windowSize?.width, 600)
+        XCTAssertEqual(spec.windowSize?.height, 320)
+        XCTAssertEqual(spec.contents.count, 2)
+        XCTAssertEqual(spec.contents[0].kind, .file)
+        XCTAssertEqual(spec.contents[0].path, appURL.path)
+        XCTAssertEqual(spec.contents[0].displayName, "Fixture.app")
+        XCTAssertEqual(spec.contents[1].kind, .link)
+        XCTAssertEqual(spec.contents[1].path, "/Applications")
+
+        // The arrow is drawn at 1x and 2x next to each other in the work folder.
+        let background = try XCTUnwrap(spec.background)
+        XCTAssertEqual(background.deletingLastPathComponent(), work)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: background.path))
+        XCTAssertTrue(
+            FileManager.default.fileExists(
+                atPath: work.appendingPathComponent("background@2x.png").path
+            )
+        )
+    }
+
+    func testBundledTemplateMatchesDefaultArrowLayout() throws {
+        let url = try XCTUnwrap(AppdmgBuilder.bundledTemplateURL)
+        let json = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: Data(contentsOf: url))
+                as? [String: Any]
+        )
+        let layout = DMGWindowDesign.defaultLayout
+        let size = (json["window"] as? [String: Any])?["size"] as? [String: Int]
+        XCTAssertEqual(size?["width"], layout.windowWidth)
+        XCTAssertEqual(size?["height"], layout.windowHeight)
+        XCTAssertEqual(json["icon-size"] as? Int, layout.iconSize)
+        let contents = try XCTUnwrap(json["contents"] as? [[String: Any]])
+        XCTAssertEqual(contents[0]["x"] as? Int, layout.appX)
+        XCTAssertEqual(contents[0]["y"] as? Int, layout.appY)
+        XCTAssertEqual(contents[1]["x"] as? Int, layout.applicationsX)
+        XCTAssertEqual(contents[1]["y"] as? Int, layout.applicationsY)
+    }
+
+    func testDSStoreWriterWritesBud1Store() throws {
+        let folder = temporaryDirectory()
+        try FileManager.default.createDirectory(
+            at: folder,
+            withIntermediateDirectories: true
+        )
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent(".DS_Store")
+
+        var store = DSStoreWriter()
+        store.iconSize = 128
+        store.setIconPosition(name: "Fixture.app", x: 150, y: 105)
+        store.setIconPosition(name: "Applications", x: 450, y: 105)
+        try store.write(to: url)
+
+        let data = try Data(contentsOf: url)
+        XCTAssertEqual(Array(data.prefix(8)), [0, 0, 0, 1, 66, 117, 100, 49])
+        XCTAssertNotNil(data.range(of: Data("Iloc".utf8)))
+        XCTAssertNotNil(data.range(of: Data("icvp".utf8)))
+    }
+
+    /// Builds a real DMG from a fixture app with hdiutil (no notarization).
+    func testBuildDmgCreatesStyledImage() async throws {
         let appURL = try makeFixtureApp(
             displayName: "Fixture App",
             version: "1.2.3"
         )
         let info = try AppBundleInfo.load(from: appURL)
-        let outputURL = temporaryDirectory().appendingPathComponent(
-            "Fixture.dmg"
-        )
         let job = PackagingJob(
             appInfo: info,
-            outputURL: outputURL,
+            outputURL: temporaryDirectory().appendingPathComponent(
+                "Fixture.dmg"
+            ),
             volumeName: info.defaultVolumeName,
             signingIdentity: SigningIdentity(
                 hash: "ABC",
@@ -441,338 +515,28 @@ final class DMGBuildNotarizeTests: XCTestCase {
             notaryProfile: "DeveloperID",
             replaceExistingOutput: false
         )
-        let builder = DmgBuilder(runner: MockProcessRunner())
+        let builder = DmgBuilder(runner: ProcessRunner())
         let context = try builder.createContext(for: job)
+        defer { try? builder.clean(context: context) }
 
-        try builder.stageVolume(job: job, context: context)
+        let log = LogRecorder()
+        try await builder.buildDMG(job: job, context: context) {
+            log.append($0)
+        }
 
         XCTAssertTrue(
             FileManager.default.fileExists(
-                atPath: context.stagedDirectory.appendingPathComponent(
-                    "Fixture.app"
-                ).path
+                atPath: context.compressedImageURL.path
             )
         )
-        let applicationsLink = context.stagedDirectory.appendingPathComponent(
-            "Applications"
-        )
-        XCTAssertEqual(
-            try FileManager.default.destinationOfSymbolicLink(
-                atPath: applicationsLink.path
-            ),
-            "/Applications"
-        )
-        let backgroundImage = context.stagedDirectory
-            .appendingPathComponent(".background", isDirectory: true)
-            .appendingPathComponent("background.png")
-        XCTAssertTrue(
-            FileManager.default.fileExists(atPath: backgroundImage.path)
-        )
-        XCTAssertEqual(
-            Array(try Data(contentsOf: backgroundImage).prefix(8)),
-            [137, 80, 78, 71, 13, 10, 26, 10]
-        )
-        try? builder.clean(context: context)
-    }
-
-    func testFinderLayoutFlushesVolumeMetadataBeforeDetach() async throws {
-        let appURL = try makeFixtureApp(
-            displayName: "Fixture App",
-            version: "1.2.3"
-        )
-        let info = try AppBundleInfo.load(from: appURL)
-        let outputURL = temporaryDirectory().appendingPathComponent(
-            "Fixture.dmg"
-        )
-        let job = PackagingJob(
-            appInfo: info,
-            outputURL: outputURL,
-            volumeName: info.defaultVolumeName,
-            signingIdentity: SigningIdentity(
-                hash: "ABC",
-                name: "Developer ID Application: Example"
-            ),
-            notaryProfile: "DeveloperID",
-            replaceExistingOutput: false
-        )
-        let runner = MockProcessRunner()
-        let scriptRunner = MockAppleScriptRunner()
-        let automationAuthorizer = MockFinderAutomationAuthorizer()
-        let builder = DmgBuilder(
-            runner: runner,
-            scriptRunner: scriptRunner,
-            automationAuthorizer: automationAuthorizer
-        )
-        let context = try builder.createContext(for: job)
-
-        // Simulate Finder writing .DS_Store to the mounted volume when the
-        // AppleScript executes. The real Finder writes it when the layout
-        // window is closed.
-        let dsStoreURL = context.mountedVolumeURL.appendingPathComponent(
-            ".DS_Store"
-        )
-        scriptRunner.sideEffect = { _ in
-            try Data("stub".utf8).write(to: dsStoreURL)
-        }
-
-        try await builder.applyFinderLayout(job: job, context: context)
-
-        XCTAssertEqual(automationAuthorizer.requestCount, 1)
-        XCTAssertEqual(scriptRunner.sources.count, 2)
-        XCTAssertTrue(scriptRunner.sources[0].contains("name"))
-        XCTAssertTrue(scriptRunner.sources[1].contains("background picture"))
-
-        // sync must precede detach; SetFile failure is non-fatal so its
-        // presence in the sequence is not required.
-        let paths = runner.commands.map(\.executableURL.path)
-        XCTAssertTrue(paths.contains("/usr/bin/hdiutil"))
-        XCTAssertTrue(paths.contains("/bin/sync"))
-        let syncIndex = paths.firstIndex(of: "/bin/sync")!
-        let detachIndex = paths.lastIndex(of: "/usr/bin/hdiutil")!
-        XCTAssertLessThan(syncIndex, detachIndex)
-        XCTAssertEqual(runner.commands[syncIndex].arguments, [])
-        XCTAssertEqual(runner.commands[detachIndex].arguments.first, "detach")
-        try? builder.clean(context: context)
-    }
-
-    func testFinderAutomationDeniedErrorIsActionable() {
-        XCTAssertEqual(
-            FinderAutomationAuthorizationError(state: .denied).errorDescription,
-            String(
-                localized:
-                    "DMGBuildNotarize needs Finder Automation permission to apply the DMG window layout. Allow Finder access when prompted, or enable DMGBuildNotarize in System Settings › Privacy & Security › Automation, then try again."
+        XCTAssertTrue(log.text.contains("[13/13] Finalizing image"))
+        let imageInfo = try await ProcessRunner().run(
+            .system(
+                "/usr/bin/hdiutil",
+                ["imageinfo", context.compressedImageURL.path]
             )
         )
-    }
-
-    func testFinderAutomationPrivilegeErrorMapsToDeniedState() {
-        XCTAssertEqual(
-            FinderAutomationAuthorizationState(
-                status: OSStatus(errAEPrivilegeError)
-            ),
-            .denied
-        )
-    }
-
-    func testFinderAutomationUserCancellationMapsToDeniedState() {
-        XCTAssertEqual(
-            FinderAutomationAuthorizationState(
-                status: OSStatus(userCanceledErr)
-            ),
-            .denied
-        )
-    }
-
-    func testFinderAutomationConsentRequiredMapsToNotDeterminedState() {
-        XCTAssertEqual(
-            FinderAutomationAuthorizationState(
-                status: OSStatus(errAEEventWouldRequireUserConsent)
-            ),
-            .notDetermined
-        )
-    }
-
-    func testFinderAutomationProcNotFoundMapsToTargetNotRunningState() {
-        XCTAssertEqual(
-            FinderAutomationAuthorizationState(status: OSStatus(procNotFound)),
-            .targetNotRunning
-        )
-    }
-
-    func testFinderAutomationUnavailableErrorIsActionable() {
-        XCTAssertEqual(
-            FinderAutomationAuthorizationError(state: .targetNotAccessible)
-                .errorDescription,
-            String(
-                localized:
-                    "Finder is not currently available for Automation. Try again after Finder finishes launching."
-            )
-        )
-    }
-
-    func testFinderAutomationGenericFailureIncludesStatus() {
-        XCTAssertEqual(
-            FinderAutomationAuthorizationError(state: .failed(-50))
-                .errorDescription,
-            String.localizedStringWithFormat(
-                String(
-                    localized:
-                        "Finder Automation permission check failed (OSStatus %lld)."
-                ),
-                Int64(-50)
-            )
-        )
-    }
-
-    func testFinderAutomationUnknownStatusMapsToFailedState() {
-        XCTAssertEqual(
-            FinderAutomationAuthorizationState(status: 12345),
-            .failed(12345)
-        )
-    }
-
-    func testFinderAutomationTimeoutMapsToTransientUnavailableState() {
-        XCTAssertEqual(
-            FinderAutomationAuthorizationState(status: OSStatus(errAETimeout)),
-            .targetNotAccessible
-        )
-    }
-
-    @MainActor
-    func testFinderAutomationAuthorizerLaunchesFinderBeforePrompting()
-        async throws
-    {
-        let sequence = PermissionSequence(states: [
-            .targetNotRunning, .notDetermined, .authorized,
-        ])
-        let authorizer = DefaultFinderAutomationAuthorizer(
-            permissionResolver: { askUserIfNeeded in
-                await MainActor.run {
-                    sequence.resolve(askUserIfNeeded: askUserIfNeeded)
-                }
-            },
-            finderLauncher: {
-                await sequence.launchFinder()
-            }
-        )
-
-        try await authorizer.requestPermission()
-
-        XCTAssertEqual(sequence.requests, [false, false, true])
-        XCTAssertEqual(sequence.launchCount, 1)
-    }
-
-    @MainActor
-    func
-        testFinderAutomationAuthorizerDefersToRuntimeProbeWhenPromptStateStaysUndecided()
-        async throws
-    {
-        let sequence = PermissionSequence(states: [
-            .notDetermined, .notDetermined,
-        ])
-        let authorizer = DefaultFinderAutomationAuthorizer(
-            permissionResolver: { askUserIfNeeded in
-                await MainActor.run {
-                    sequence.resolve(askUserIfNeeded: askUserIfNeeded)
-                }
-            }
-        )
-
-        try await authorizer.requestPermission()
-
-        XCTAssertEqual(sequence.requests, [false, true])
-        XCTAssertEqual(sequence.launchCount, 0)
-    }
-
-    @MainActor
-    func
-        testFinderAutomationAuthorizerTreatsRepeatedTargetNotRunningAsUnavailable()
-        async
-    {
-        let sequence = PermissionSequence(states: [
-            .targetNotRunning, .targetNotRunning,
-        ])
-        let authorizer = DefaultFinderAutomationAuthorizer(
-            permissionResolver: { askUserIfNeeded in
-                await MainActor.run {
-                    sequence.resolve(askUserIfNeeded: askUserIfNeeded)
-                }
-            },
-            finderLauncher: {
-                await sequence.launchFinder()
-            }
-        )
-
-        do {
-            try await authorizer.requestPermission()
-            XCTFail("Expected requestPermission to throw")
-        } catch {
-            XCTAssertEqual(
-                error.localizedDescription,
-                String(
-                    localized:
-                        "Finder is not currently available for Automation. Try again after Finder finishes launching."
-                )
-            )
-        }
-    }
-
-    @MainActor
-    func testFinderAutomationAuthorizerTreatsLaunchFailureAsUnavailable() async
-    {
-        let sequence = PermissionSequence(states: [.targetNotRunning])
-        let authorizer = DefaultFinderAutomationAuthorizer(
-            permissionResolver: { askUserIfNeeded in
-                await MainActor.run {
-                    sequence.resolve(askUserIfNeeded: askUserIfNeeded)
-                }
-            },
-            finderLauncher: {
-                await sequence.launchFinder(result: false)
-            }
-        )
-
-        do {
-            try await authorizer.requestPermission()
-            XCTFail("Expected requestPermission to throw")
-        } catch {
-            XCTAssertEqual(
-                error.localizedDescription,
-                String(
-                    localized:
-                        "Finder is not currently available for Automation. Try again after Finder finishes launching."
-                )
-            )
-        }
-    }
-
-    func testFinderAutomationProbeConsentRequiredErrorIsActionable()
-        async throws
-    {
-        let appURL = try makeFixtureApp(
-            displayName: "Fixture App",
-            version: "1.2.3"
-        )
-        let info = try AppBundleInfo.load(from: appURL)
-        let outputURL = temporaryDirectory().appendingPathComponent(
-            "Fixture.dmg"
-        )
-        let job = PackagingJob(
-            appInfo: info,
-            outputURL: outputURL,
-            volumeName: info.defaultVolumeName,
-            signingIdentity: SigningIdentity(
-                hash: "ABC",
-                name: "Developer ID Application: Example"
-            ),
-            notaryProfile: "DeveloperID",
-            replaceExistingOutput: false
-        )
-        let scriptRunner = MockAppleScriptRunner()
-        scriptRunner.error = NSError(
-            domain: "NSAppleScript",
-            code: Int(errAEEventWouldRequireUserConsent),
-            userInfo: [NSLocalizedDescriptionKey: "Consent required"]
-        )
-        let builder = DmgBuilder(
-            runner: MockProcessRunner(),
-            scriptRunner: scriptRunner,
-            automationAuthorizer: MockFinderAutomationAuthorizer()
-        )
-        let context = try builder.createContext(for: job)
-
-        do {
-            try await builder.applyFinderLayout(job: job, context: context)
-            XCTFail("Expected applyFinderLayout to throw")
-        } catch {
-            XCTAssertEqual(
-                error.localizedDescription,
-                String(
-                    localized:
-                        "DMGBuildNotarize needs Finder Automation permission to apply the DMG window layout. Allow Finder access when prompted, or enable DMGBuildNotarize in System Settings › Privacy & Security › Automation, then try again."
-                )
-            )
-        }
+        XCTAssertTrue(imageInfo.standardOutput.contains("ULFO"))
     }
 
     func testDmgContextUsesTemporaryCompressedOutputBeforeFinalPublish() throws
@@ -940,55 +704,6 @@ final class DMGBuildNotarizeTests: XCTestCase {
         try? builder.clean(context: context)
     }
 
-    func testFinderLayoutPositionsWindowItems() {
-        let script = DmgBuilder(
-            runner: MockProcessRunner(),
-            scriptRunner: MockAppleScriptRunner()
-        )
-        .debugFinderLayoutScript(
-            appName: "Fixture.app",
-            mountPath: "/tmp/Mounted Fixture"
-        )
-
-        XCTAssertTrue(
-            script.contains(
-                "set backgroundImageFile to POSIX file \"/tmp/Mounted Fixture/.background/background.png\" as alias"
-            )
-        )
-        XCTAssertTrue(script.contains("set bounds to {100, 100, 640, 500}"))
-        XCTAssertTrue(
-            script.contains(
-                "set background picture of iconViewOptions to backgroundImageFile"
-            )
-        )
-        XCTAssertTrue(
-            script.contains("set icon size of iconViewOptions to 144")
-        )
-        XCTAssertTrue(
-            script.contains("set appItem to item \"Fixture.app\" of diskWindow")
-        )
-        XCTAssertTrue(
-            script.contains(
-                "set applicationsItem to item \"Applications\" of diskWindow"
-            )
-        )
-        XCTAssertTrue(script.contains("set position of appItem to {140, 175}"))
-        XCTAssertTrue(
-            script.contains("set position of applicationsItem to {380, 175}")
-        )
-        XCTAssertTrue(script.contains("set text size of iconViewOptions to 12"))
-        XCTAssertTrue(
-            script.contains("set label position of iconViewOptions to bottom")
-        )
-        XCTAssertTrue(script.contains("open diskFolder"))
-        XCTAssertTrue(script.contains("delay 2"))
-        XCTAssertFalse(
-            script.contains(
-                "set position of item \"Applications\" of diskFolder"
-            )
-        )
-    }
-
     func testProgressLogViewRenderStateShowsSuccessInlineWithoutPlaceholder() {
         let view = ProgressLogView(
             logText: "",
@@ -1089,63 +804,12 @@ final class DMGBuildNotarizeTests: XCTestCase {
     }
 }
 
-private final class MockAppleScriptRunner: AppleScriptRunning,
-    @unchecked Sendable
-{
-    private(set) var sources: [String] = []
-    var error: Error?
-    var sideEffect: ((String) throws -> Void)?
+private final class LogRecorder: @unchecked Sendable {
+    private let lock = NSLock()
+    private var storage = ""
 
-    func execute(_ source: String) async throws {
-        sources.append(source)
-        try sideEffect?(source)
-        if let error { throw error }
-    }
-
-    func executeOnMainActor(_ source: String) async throws {
-        sources.append(source)
-        try sideEffect?(source)
-        if let error { throw error }
-    }
-}
-
-private final class MockFinderAutomationAuthorizer: FinderAutomationAuthorizing,
-    @unchecked Sendable
-{
-    private(set) var requestCount = 0
-    var error: Error?
-
-    func requestPermission() async throws {
-        requestCount += 1
-        if let error { throw error }
-    }
-}
-
-@MainActor
-private final class PermissionSequence {
-    private let states: [FinderAutomationAuthorizationState]
-    private var index = 0
-    private(set) var requests: [Bool] = []
-    private(set) var launchCount = 0
-
-    init(states: [FinderAutomationAuthorizationState]) {
-        self.states = states
-    }
-
-    func resolve(askUserIfNeeded: Bool) -> FinderAutomationAuthorizationState {
-        requests.append(askUserIfNeeded)
-        defer {
-            if index < states.count - 1 {
-                index += 1
-            }
-        }
-        return states[index]
-    }
-
-    func launchFinder(result: Bool = true) async -> Bool {
-        launchCount += 1
-        return result
-    }
+    func append(_ text: String) { lock.withLock { storage += text } }
+    var text: String { lock.withLock { storage } }
 }
 
 private final class MockProcessRunner: ProcessRunning, @unchecked Sendable {

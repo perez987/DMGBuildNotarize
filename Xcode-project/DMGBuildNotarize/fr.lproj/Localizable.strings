@@ -67,6 +67,13 @@
 "Change Language" = "Changer la langue";
 "DMGBuildNotarize needs to restart before %@ is applied. Do you want to continue?" = "DMGBuildNotarize doit redémarrer avant d’appliquer %@. Voulez-vous continuer ?";
 
+/* SettingsView — DMG window */
+"DMG Window" = "Fenêtre du DMG";
+"DMGBuildNotarize builds the DMG itself, with a built-in Swift port of appdmg." = "DMGBuildNotarize crée le DMG lui-même, avec un portage Swift intégré d’appdmg.";
+"Nothing to install: no Node.js, npm or create-dmg." = "Rien à installer : ni Node.js, ni npm, ni create-dmg.";
+"No Finder scripting and no Automation permission: the window layout is written straight into the DMG." = "Aucun script du Finder ni autorisation d’automatisation : la disposition de la fenêtre est écrite directement dans le DMG.";
+"600 × 320 window, 128-pt icons and an arrow from the app to Applications, read from the bundled appdmg.json (the same design as NotarizeDMG)." = "Fenêtre de 600 × 320, icônes de 128 pt et une flèche de l’app vers Applications, lus dans le fichier appdmg.json intégré (le même design que NotarizeDMG).";
+
 /* CredentialSetupSheet — header */
 "Notary Profile" = "Profil de notarisation";
 "Notarization uses App Store Connect credentials. DMGBuildNotarize asks Apple's tool to validate them and save a named profile in Keychain." = "La notarisation utilise des identifiants App Store Connect. DMGBuildNotarize demande à l’outil d’Apple de les valider et d’enregistrer un profil nommé dans le Trousseau.";
@@ -103,15 +110,9 @@
 /* CredentialSetupSheet — actions */
 "Store & Validate" = "Enregistrer et valider";
 
-/* PackagingStage titles — AppleScript path */
+/* PackagingStage titles */
 "Validate app" = "Valider l’app";
 "Validate notary profile" = "Valider le profil de notarisation";
-"Stage installer" = "Préparer l’installateur";
-"Create writable DMG" = "Créer un DMG modifiable";
-"Apply Finder layout" = "Appliquer la disposition du Finder";
-"Compress DMG" = "Compresser le DMG";
-
-/* PackagingStage titles — create-dmg path (Build DMG key shared with toolbar button above) */
 "Sign DMG" = "Signer le DMG";
 "Notarize" = "Notariser";
 "Staple ticket" = "Joindre le ticket";

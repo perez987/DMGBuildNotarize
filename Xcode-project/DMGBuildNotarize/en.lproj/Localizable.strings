@@ -44,11 +44,6 @@
 "Command output will appear here." = "Command output will appear here.";
 "Warning" = "Warning";
 
-/* Finder Automation */
-"DMGBuildNotarize needs Finder Automation permission to apply the DMG window layout. Allow Finder access when prompted, or enable DMGBuildNotarize in System Settings › Privacy & Security › Automation, then try again." = "DMGBuildNotarize needs Finder Automation permission to apply the DMG window layout. Allow Finder access when prompted, or enable DMGBuildNotarize in System Settings › Privacy & Security › Automation, then try again.";
-"Finder is not currently available for Automation. Try again after Finder finishes launching." = "Finder is not currently available for Automation. Try again after Finder finishes launching.";
-"Finder Automation permission check failed (OSStatus %lld)." = "Finder Automation permission check failed (OSStatus %lld).";
-
 /* SettingsView */
 "Settings" = "Settings";
 "Manage signing, notarization, language, and output preferences." = "Manage signing, notarization, language, and output preferences.";
@@ -72,6 +67,13 @@
 "Restart required" = "Restart required";
 "Change Language" = "Change Language";
 "DMGBuildNotarize needs to restart before %@ is applied. Do you want to continue?" = "DMGBuildNotarize needs to restart before %@ is applied. Do you want to continue?";
+
+/* SettingsView — DMG window */
+"DMG Window" = "DMG Window";
+"DMGBuildNotarize builds the DMG itself, with a built-in Swift port of appdmg." = "DMGBuildNotarize builds the DMG itself, with a built-in Swift port of appdmg.";
+"Nothing to install: no Node.js, npm or create-dmg." = "Nothing to install: no Node.js, npm or create-dmg.";
+"No Finder scripting and no Automation permission: the window layout is written straight into the DMG." = "No Finder scripting and no Automation permission: the window layout is written straight into the DMG.";
+"600 × 320 window, 128-pt icons and an arrow from the app to Applications, read from the bundled appdmg.json (the same design as NotarizeDMG)." = "600 × 320 window, 128-pt icons and an arrow from the app to Applications, read from the bundled appdmg.json (the same design as NotarizeDMG).";
 
 /* CredentialSetupSheet — header */
 "Notary Profile" = "Notary Profile";
@@ -109,15 +111,9 @@
 /* CredentialSetupSheet — actions */
 "Store & Validate" = "Store & Validate";
 
-/* PackagingStage titles — AppleScript path */
+/* PackagingStage titles */
 "Validate app" = "Validate app";
 "Validate notary profile" = "Validate notary profile";
-"Stage installer" = "Stage installer";
-"Create writable DMG" = "Create writable DMG";
-"Apply Finder layout" = "Apply Finder layout";
-"Compress DMG" = "Compress DMG";
-
-/* PackagingStage titles — create-dmg path (Build DMG key shared with toolbar button above) */
 "Sign DMG" = "Sign DMG";
 "Notarize" = "Notarize";
 "Staple ticket" = "Staple ticket";

@@ -8,7 +8,7 @@ DMGBuildNotarize is a simple Mac app that turns a signed `.app` bundle into a po
 
 In plain terms: drop in your Mac app, choose where the DMG should go, click **Build DMG**, and let the app run the packaging and Apple notarization steps for you.
 
-| Using create-dmg |
+| |
 |:----|
 | ![Main window](Images/Window.png) |
 
@@ -18,12 +18,8 @@ The main credits for the core code go to *carbocation* (James Pirruccello), auth
 
 These are my contributions to the project:
 
-- Add DMG styling: implement custom DMG background (include bundled background image asset) with enhanced design of the Finder window
-- Two options for creating the DMG file:
-   - AppleScript: included in the original repository and available on all Macs; it may fail on some operating system versions, is slow, and requires automation permissions.
-   - `create-dmg`: a free external tool that requires Node.js; it is reliable across all macOS versions, fast, and does not require special permissions.
-- Add the preferred option of using `create-dmg` to build the styled Finder window; if `create-dmg` is not installed, the app falls back to the AppleScript flow automatically
-- Fix Finder Automation in the AppleScript DMG creation mode
+- Build the DMG with a built-in Swift port of [appdmg](https://github.com/LinusU/node-appdmg): no external tools, no Node.js, no npm, no Finder scripting and no Automation permission
+- Define the DMG window design through the `appdmg.json` file
 - Add credentials persistence: add secure Keychain storage for app-specific passwords and UserDefaults persistence for notary credential fields
 - Update the app icon asset following Apple guidelines
 - Add explicit cancel/exit dismissal behavior to the settings view
@@ -32,48 +28,52 @@ These are my contributions to the project:
 - Integrate error icon and text into log messages
 - Add language system with language selector, integrated in Settings view
 - Polish preferences UI and add in-app language selection with restart confirmation.
- 
-**Recommendation**: try the app "as is", without installing `create-dmg`. If you get stylized DMGs with an attractive Finder window layout, stick with that. If the DMGs have the basic, ugly Finder window layout typical of standard DMGs, install `create-dmg`: the DMG creation process is significantly faster, you don't need to grant automation permissions, and the DMG images will always feature an enhanced Finder window layout.
 
-**Note**: The first time you run the application in AppleScript mode, a prompt informs to the user that "DMGBuildNotarize uses Finder automation to create custom installer window layouts" and asking for permission to allow DMGBuildNotarize to send Apple Events to Finder. You must grant this permission for the DMG to be created correctly. This is not necessary if the DMG is created in create-dmg mode.
+## The built-in DMG builder
 
-## Add-on: create-dmg
+DMGBuildNotarize builds the DMG the way the free command-line tool [appdmg](https://github.com/LinusU/node-appdmg) by *LinusU* does: a JSON specification file describes the DMG window, and the DMG is built from it.
 
-DMGBuildNotarize offers two ways to apply the layout to the DMG Finder window: AppleScript (implemented in the original repository) and [create-dmg](https://github.com/sindresorhus/create-dmg) by *Sindresorhus*, recently added, free command line tool that requires Node.js to be installed.
+Earlier versions had two ways of styling the DMG window: an AppleScript + Finder workflow (from the original repository) and [create-dmg](https://github.com/sindresorhus/create-dmg), an external tool that needed Node.js. Both were removed:
 
-When `create-dmg` is found at `/usr/local/bin/create-dmg` (Intel) or `/opt/homebrew/bin/create-dmg` (Apple Silicon), DMGBuildNotarize uses it instead of the AppleScript-based Finder layout. This is faster, does not require Automation permission, and works reliably across macOS versions. If `create-dmg` is not installed the app falls back to the AppleScript flow automatically.
+- the Finder often failed to apply the DMG window layout on macOS Tahoe
+- AppleScript required the user to grant permission in Privacy & Security → Automation, and applying the design was quite slow
+- `create-dmg` had to be installed by the user, together with Node.js and npm.
 
-The prerequisite to have `create-dmg` is Node.js 20 or later installed. One way to install Node is through the Homebrew package manager. While this is an extra step compared to installing Node directly from its own installer, it can help you avoid permissions errors and other issues.
+DMGBuildNotarize now includes a Swift port of `appdmg (0.6.6)` and of the two packages that write the window layout (`ds-store` and `macos-alias`), all MIT licensed, so **it needs nothing besides Xcode's command-line tools**: no Node, no npm, on Apple Silicon and Intel Macs alike. It runs the same steps as appdmg with the same macOS tools (`hdiutil`, `ditto`, `tiffutil`) and writes the window layout directly into the DMG's `.DS_Store`, without scripting the Finder, so it works on allsupported macOS version and needs no Automation permission. The log shows each step as appdmg does (`[ 1/13] Looking for target…` … `[13/13] Finalizing image…`).
 
-#### Install Homebrew:
+### The appdmg.json file
 
-```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+The DMG window design is the same for every DMG, so DMGBuildNotarize ships one `appdmg.json` inside the app bundle (`DMGBuildNotarize/Services/Appdmg/appdmg.json` in the project). Nothing has to be placed anywhere by hand. For each DMG, DMGBuildNotarize fills in the volume `title` (the volume name set in the main window) and the `path` of the `file` entry (the `.app`), draws the arrow image named in `background`, and builds the DMG from it. The file keeps appdmg's format, so it also works with the `appdmg` CLI.
+
+```json
+{
+  "title": "Set by DMGBuildNotarize",
+  "background": "background.png",
+  "icon-size": 128,
+  "format": "ULFO",
+  "filesystem": "APFS",
+  "window": {
+    "position": { "x": 200, "y": 120 },
+    "size": { "width": 600, "height": 320 }
+  },
+  "contents": [
+    { "x": 150, "y": 105, "type": "file", "path": "Set by DMGBuildNotarize.app" },
+    { "x": 450, "y": 105, "type": "link", "path": "/Applications" }
+  ]
+}
 ```
-
-#### Install Node:
-
-`brew install node`
-
-#### Install create-dmg:
-
-- Run<br>`npm install --global create-dmg` in Terminal
-- Optional: If you get a message about<br>`allow-scripts=fs-xattr,macos-alias`<br>run<br>`npm config set allow-scripts=fs-xattr,macos-alias --location=user`
-- `create-dmg` is available in `/usr/local/bin/create-dmg` (Intel Mac) or `/opt/homebrew/bin/create-dmg` (Silicon Mac).
-
-#### DMGBuildNotarize process
-
-The app first checks if `create-dmg` exists on the system, in which case it's the tool that builds the DMG file with an elegant windowed layout. If it doesn't exist, it falls back to AppleScript, which, although slower and less reliable across macOS versions, guarantees that at least the DMG file will be created, with or without a styled Finder window.
 
 #### Result
 
-The DMG image created by `create-dmg` has an elegant design that I really like and the process is really fast:
+The resulting window, and the process is really fast:
 
 - 2 icons: app and Applications link
-- larger icon size
-- background with drag and drop indication
-- window size adjusted to the background
-- the open disk image icon has the application icon integrated.
+- 128-point icons in a 600 × 320 window
+- no background picture: only the icons and a grey arrow pointing from the app to the Applications link, drawn on a transparent image at 1x and 2x (the Finder shows the window white, in Light and Dark mode alike)
+- the volume name is limited to 27 characters (a limit of the alias that points to the background)
+- the DMG is signed in the next step with the identity set in Settings.
+
+To change the design (window size, icon size or positions), edit `appdmg.json` and rebuild DMGBuildNotarize; the arrow follows the icon positions.
 
 |     |
 |:---:|
@@ -81,11 +81,7 @@ The DMG image created by `create-dmg` has an elegant design that I really like a
 
 ### Settings window
 
-Preferences UI and language selector have been restyled.  Settings and credential setup flows to match the visual treatment of the main window, and adds app-level language selection with restart confirmation. It also expands shipped localizations so the new selector can switch to additional supported languages.
-
-|     |
-|:---:|
-| ![Settings window](Images/Settings.png) |
+Preferences UI and language selector have been restyled.  Settings and credential setup flows to match the visual treatment of the main window, and adds app-level language selection with restart confirmation. It also expands shipped localizations so the new selector can switch to additional supported languages. A **DMG Window** card sums up how the DMG is built and the design it gets.
 
 ---
 
@@ -101,7 +97,7 @@ Developers often have to remember a chain of command-line tools:
 
 - `codesign` to check and sign code
 - `hdiutil` to create the DMG
-- Finder or AppleScript to make the DMG look right
+- a tool or script to make the DMG window look right
 - `notarytool` to send the file to Apple
 - `stapler` to attach Apple's approval ticket
 - `spctl` and `hdiutil verify` to check the final result
@@ -117,7 +113,7 @@ It:
 - checks that your `.app` bundle looks valid
 - checks that the app is signed with a Developer ID Application certificate
 - creates a standard DMG with your app and an Applications shortcut
-- styles the DMG Finder window with a built-in background, larger icons, and a drag-to-Applications layout (via `create-dmg` when installed, or AppleScript as fallback)
+- styles the DMG Finder window with larger icons and a drag-to-Applications arrow, with the built-in Swift port of appdmg
 - compresses the DMG
 - signs the DMG
 - submits the DMG to Apple for notarization
@@ -128,11 +124,10 @@ The goal is not to hide what is happening. The app shows each step and prints th
 
 When DMGBuildNotarize styles the Finder window, it automatically:
 
-- opens the mounted DMG in Finder
-- applies a custom background image with drag instructions
-- sizes the window for a polished installer-style presentation
+- reads the window design from the bundled `appdmg.json`
+- draws a grey arrow from the app to the `Applications` shortcut on a transparent background
 - positions the app and `Applications` shortcut for a left-to-right drag flow
-- saves the icon view layout before the image is detached and compressed
+- writes the icon view layout straight into the DMG's `.DS_Store`, without opening the Finder, before the image is detached and compressed
 
 ## Who It Is For
 
@@ -144,16 +139,13 @@ It is not a replacement for building or signing your app. Your `.app` should alr
 
 You need:
 
-- DMGBuildNotarize runs on macOS 14+
+- DMGBuildNotarize runs on macOS 14.6+
 - Xcode 16+ to build the project
 - Apple Developer account
 - Developer ID Application certificate in your Keychain
 - `notarytool` Keychain profile
 
-**Optional — for faster, permission-free DMG styling:**
-
-- Node.js 20 or later (install via [Homebrew](https://brew.sh): `brew install node`)
-- the `create-dmg` npm package: `npm install --global create-dmg`
+Nothing else: the DMG builder is built in (no Node.js, npm or `create-dmg`) and needs no Automation permission.
 
 **notarytool profile**
 

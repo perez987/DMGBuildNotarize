@@ -67,6 +67,13 @@
 "Change Language" = "Cambia lingua";
 "DMGBuildNotarize needs to restart before %@ is applied. Do you want to continue?" = "DMGBuildNotarize deve riavviarsi prima di applicare %@. Vuoi continuare?";
 
+/* SettingsView — DMG window */
+"DMG Window" = "Finestra della DMG";
+"DMGBuildNotarize builds the DMG itself, with a built-in Swift port of appdmg." = "DMGBuildNotarize crea la DMG da sé, con un port Swift integrato di appdmg.";
+"Nothing to install: no Node.js, npm or create-dmg." = "Niente da installare: né Node.js, né npm, né create-dmg.";
+"No Finder scripting and no Automation permission: the window layout is written straight into the DMG." = "Nessuno script del Finder e nessun permesso di Automazione: il layout della finestra viene scritto direttamente nella DMG.";
+"600 × 320 window, 128-pt icons and an arrow from the app to Applications, read from the bundled appdmg.json (the same design as NotarizeDMG)." = "Finestra 600 × 320, icone da 128 pt e una freccia dall’app ad Applicazioni, letti dal file appdmg.json incluso (lo stesso design di NotarizeDMG).";
+
 /* CredentialSetupSheet — header */
 "Notary Profile" = "Profilo di notarizzazione";
 "Notarization uses App Store Connect credentials. DMGBuildNotarize asks Apple's tool to validate them and save a named profile in Keychain." = "La notarizzazione usa le credenziali di App Store Connect. DMGBuildNotarize chiede allo strumento di Apple di convalidarle e salvare un profilo con nome nel Portachiavi.";
@@ -103,15 +110,9 @@
 /* CredentialSetupSheet — actions */
 "Store & Validate" = "Salva e convalida";
 
-/* PackagingStage titles — AppleScript path */
+/* PackagingStage titles */
 "Validate app" = "Convalida app";
 "Validate notary profile" = "Convalida profilo di notarizzazione";
-"Stage installer" = "Prepara installer";
-"Create writable DMG" = "Crea DMG scrivibile";
-"Apply Finder layout" = "Applica layout del Finder";
-"Compress DMG" = "Comprimi DMG";
-
-/* PackagingStage titles — create-dmg path (Build DMG key shared with toolbar button above) */
 "Sign DMG" = "Firma DMG";
 "Notarize" = "Notarizza";
 "Staple ticket" = "Applica ticket";

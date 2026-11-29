@@ -67,6 +67,13 @@
 "Change Language" = "Sprache ändern";
 "DMGBuildNotarize needs to restart before %@ is applied. Do you want to continue?" = "DMGBuildNotarize muss neu gestartet werden, bevor %@ angewendet wird. Möchtest du fortfahren?";
 
+/* SettingsView — DMG window */
+"DMG Window" = "DMG-Fenster";
+"DMGBuildNotarize builds the DMG itself, with a built-in Swift port of appdmg." = "DMGBuildNotarize erstellt die DMG selbst, mit einer integrierten Swift-Portierung von appdmg.";
+"Nothing to install: no Node.js, npm or create-dmg." = "Nichts zu installieren: kein Node.js, kein npm, kein create-dmg.";
+"No Finder scripting and no Automation permission: the window layout is written straight into the DMG." = "Keine Finder-Skripte und keine Automatisierungsberechtigung: Das Fensterlayout wird direkt in die DMG geschrieben.";
+"600 × 320 window, 128-pt icons and an arrow from the app to Applications, read from the bundled appdmg.json (the same design as NotarizeDMG)." = "600 × 320 Fenster, 128-pt-Symbole und ein Pfeil von der App zu Programme, gelesen aus der mitgelieferten appdmg.json (dasselbe Design wie NotarizeDMG).";
+
 /* CredentialSetupSheet — header */
 "Notary Profile" = "Notarisierungsprofil";
 "Notarization uses App Store Connect credentials. DMGBuildNotarize asks Apple's tool to validate them and save a named profile in Keychain." = "Die Notarisierung verwendet App Store Connect-Zugangsdaten. DMGBuildNotarize lässt sie mit Apples Tool prüfen und speichert ein benanntes Profil im Schlüsselbund.";
@@ -103,15 +110,9 @@
 /* CredentialSetupSheet — actions */
 "Store & Validate" = "Speichern und prüfen";
 
-/* PackagingStage titles — AppleScript path */
+/* PackagingStage titles */
 "Validate app" = "App prüfen";
 "Validate notary profile" = "Notarisierungsprofil prüfen";
-"Stage installer" = "Installer vorbereiten";
-"Create writable DMG" = "Beschreibbare DMG erstellen";
-"Apply Finder layout" = "Finder-Layout anwenden";
-"Compress DMG" = "DMG komprimieren";
-
-/* PackagingStage titles — create-dmg path (Build DMG key shared with toolbar button above) */
 "Sign DMG" = "DMG signieren";
 "Notarize" = "Notarisieren";
 "Staple ticket" = "Ticket anhängen";

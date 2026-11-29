@@ -3,12 +3,7 @@ import Foundation
 enum PackagingStage: String, CaseIterable, Identifiable {
     case validateApp
     case validateNotaryProfile
-    case stageVolume
-    case createReadWriteImage
-    case applyFinderLayout
-    case convertCompressedImage
-    /// Used when `create-dmg` is installed. Replaces the four AppleScript-based
-    /// stages above with a single polished-DMG build step.
+    /// Builds the DMG with the built-in Swift port of appdmg.
     case buildDMG
     case signDMG
     case notarize
@@ -21,10 +16,6 @@ enum PackagingStage: String, CaseIterable, Identifiable {
         switch self {
         case .validateApp: return String(localized: "Validate app")
         case .validateNotaryProfile: return String(localized: "Validate notary profile")
-        case .stageVolume: return String(localized: "Stage installer")
-        case .createReadWriteImage: return String(localized: "Create writable DMG")
-        case .applyFinderLayout: return String(localized: "Apply Finder layout")
-        case .convertCompressedImage: return String(localized: "Compress DMG")
         case .buildDMG: return String(localized: "Build DMG")
         case .signDMG: return String(localized: "Sign DMG")
         case .notarize: return String(localized: "Notarize")

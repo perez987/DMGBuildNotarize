@@ -1,0 +1,15 @@
+{
+  "title": "Set by DMGBuildNotarize",
+  "background": "background.png",
+  "icon-size": 128,
+  "format": "ULFO",
+  "filesystem": "APFS",
+  "window": {
+    "position": { "x": 200, "y": 120 },
+    "size": { "width": 600, "height": 320 }
+  },
+  "contents": [
+    { "x": 150, "y": 105, "type": "file", "path": "Set by DMGBuildNotarize.app" },
+    { "x": 450, "y": 105, "type": "link", "path": "/Applications" }
+  ]
+}

@@ -27,6 +27,7 @@ struct SettingsView: View {
                     signingCard
                     notarizationCard
                     outputCard
+                    dmgWindowCard
                     languageCard
                     footerCard
                 }
@@ -185,6 +186,43 @@ struct SettingsView: View {
                 }
             }
         }
+    }
+
+    private var dmgWindowCard: some View {
+        PreferenceCard {
+            PreferenceSectionHeader(
+                "DMG Window",
+                systemImage: "macwindow",
+                subtitle: String(localized: "DMGBuildNotarize builds the DMG itself, with a built-in Swift port of appdmg.")
+            )
+
+            VStack(alignment: .leading, spacing: 10) {
+                dmgWindowFact(
+                    String(localized: "Nothing to install: no Node.js, npm or create-dmg."),
+                    systemImage: "shippingbox"
+                )
+                dmgWindowFact(
+                    String(localized: "No Finder scripting and no Automation permission: the window layout is written straight into the DMG."),
+                    systemImage: "hand.raised.slash"
+                )
+                dmgWindowFact(
+                    String(localized: "600 × 320 window, 128-pt icons and an arrow from the app to Applications, read from the bundled appdmg.json (the same design as NotarizeDMG)."),
+                    systemImage: "arrow.right"
+                )
+            }
+        }
+    }
+
+    private func dmgWindowFact(_ text: String, systemImage: String) -> some View {
+        Label {
+            Text(text)
+                .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: systemImage)
+                .foregroundStyle(.secondary)
+                .frame(width: 20)
+        }
+        .font(.callout)
     }
 
     private var languageCard: some View {
