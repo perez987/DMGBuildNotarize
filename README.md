@@ -18,8 +18,6 @@ The main credits for the core code go to *carbocation* (James Pirruccello), auth
 
 These are my contributions to the project:
 
-- Build the DMG with a built-in Swift port of [appdmg](https://github.com/LinusU/node-appdmg): no external tools, no Node.js, no npm, no Finder scripting and no Automation permission
-- Define the DMG window design through the `appdmg.json` file
 - Add credentials persistence: add secure Keychain storage for app-specific passwords and UserDefaults persistence for notary credential fields
 - Update the app icon asset following Apple guidelines
 - Add explicit cancel/exit dismissal behavior to the settings view
@@ -27,7 +25,11 @@ These are my contributions to the project:
 - Refresh SwiftUI glass styling and Dark Mode readability
 - Integrate error icon and text into log messages
 - Add language system with language selector, integrated in Settings view
-- Polish preferences UI and add in-app language selection with restart confirmation.
+- Polish preferences UI and add in-app language selection with restart confirmation
+- Build the DMG with a built-in Swift port of [appdmg](https://github.com/LinusU/node-appdmg):
+   - No external tools, no ´Node.js´, no ´npm´, no Finder scripting and no Automation permission
+   - Define the DMG window design through the `appdmg.json` file
+   - Co-Authored-By: Claude Opus 5.5*
 
 ## The built-in DMG builder
 
