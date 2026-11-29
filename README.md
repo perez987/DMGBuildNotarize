@@ -10,7 +10,7 @@ In plain terms: drop in your Mac app, choose where the DMG should go, click **Bu
 
 | |
 |:----|
-| ![Main window](Images/Window.png) |
+| ![Main window](Images/Windows2.png) |
 
 ## Preface
 
