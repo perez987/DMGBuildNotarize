@@ -8,13 +8,9 @@ DMGBuildNotarize is a simple Mac app that turns a signed `.app` bundle into a po
 
 In plain terms: drop in your Mac app, choose where the DMG should go, click **Build DMG**, and let the app run the packaging and Apple notarization steps for you.
 
-| Using AppleScript |
-|:----|
-| ![Main window](Images/Window-applescript.png) |
-
 | Using create-dmg |
 |:----|
-| ![Main window](Images/Window-createdmg.png) |
+| ![Main window](Images/Window.png) |
 
 ## Preface
 
@@ -81,7 +77,7 @@ The DMG image created by `create-dmg` has an elegant design that I really like a
 
 |     |
 |:---:|
-| ![DMG window](Images/DMG-window.png) |
+| ![DMG window](Images/Finder.png) |
 
 ### Settings window
 
