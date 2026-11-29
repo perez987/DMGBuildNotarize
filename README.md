@@ -27,7 +27,7 @@ These are my contributions to the project:
 - Add language system with language selector, integrated in Settings view
 - Polish preferences UI and add in-app language selection with restart confirmation
 - Build the DMG with a built-in Swift port of [appdmg](https://github.com/LinusU/node-appdmg):
-   - No external tools, no ´Node.js´, no ´npm´, no Finder scripting and no Automation permission
+   - No external tools, no `Node.js`, no `npm`, no Finder scripting and no Automation permission
    - Define the DMG window design through the `appdmg.json` file
    - Co-Authored-By: Claude Opus 5.5*
 
