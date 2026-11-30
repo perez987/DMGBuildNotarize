@@ -43,6 +43,8 @@ Earlier versions had two ways of styling the DMG window: an AppleScript + Finder
 
 DMGBuildNotarize now includes a Swift port of `appdmg (0.6.6)` and of the two packages that write the window layout (`ds-store` and `macos-alias`), all MIT licensed, so **it needs nothing besides Xcode's command-line tools**: no Node, no npm, on Apple Silicon and Intel Macs alike. It runs the same steps as appdmg with the same macOS tools (`hdiutil`, `ditto`, `tiffutil`) and writes the window layout directly into the DMG's `.DS_Store`, without scripting the Finder, so it works on allsupported macOS version and needs no Automation permission. The log shows each step as appdmg does (`[ 1/13] Looking for target…` … `[13/13] Finalizing image…`).
 
+The background of the DMG's Finder window is transparent to avoid issues with the vertical scroll bar when the path bar (or other) is shown or hidden; this ensures that the DMG window maintains its appearance regardless of which bars are displayed or hidden in the Finder.
+
 ### The appdmg.json file
 
 The DMG window design is the same for every DMG, so DMGBuildNotarize ships one `appdmg.json` inside the app bundle (`DMGBuildNotarize/Services/Appdmg/appdmg.json` in the project). Nothing has to be placed anywhere by hand. For each DMG, DMGBuildNotarize fills in the volume `title` (the volume name set in the main window) and the `path` of the `file` entry (the `.app`), draws the arrow image named in `background`, and builds the DMG from it. The file keeps appdmg's format, so it also works with the `appdmg` CLI.
