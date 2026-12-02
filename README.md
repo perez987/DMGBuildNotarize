@@ -10,7 +10,7 @@ In plain terms: drop in your Mac app, choose where the DMG should go, click **Bu
 
 | |
 |:----|
-| ![Main window](Images/Windows2.png) |
+| ![Main window](Images/Windows.png) |
 
 ## Preface
 
@@ -35,13 +35,13 @@ These are my contributions to the project:
 
 DMGBuildNotarize builds the DMG the way the free command-line tool [appdmg](https://github.com/LinusU/node-appdmg) by *LinusU* does: a JSON specification file describes the DMG window, and the DMG is built from it.
 
-Earlier versions had two ways of styling the DMG window: an AppleScript + Finder workflow (from the original repository) and [create-dmg](https://github.com/sindresorhus/create-dmg), an external tool that needed Node.js. Both were removed:
+Earlier versions had two ways of styling the DMG window: an AppleScript + Finder workflow (from the original repository) and [create-dmg](https://github.com/sindresorhus/create-dmg), an external tool that needed Node.js. Both have been removed due to obvious issues:
 
 - the Finder often failed to apply the DMG window layout on macOS Tahoe
 - AppleScript required the user to grant permission in Privacy & Security → Automation, and applying the design was quite slow
 - `create-dmg` had to be installed by the user, together with Node.js and npm.
 
-DMGBuildNotarize now includes a Swift port of `appdmg (0.6.6)` and of the two packages that write the window layout (`ds-store` and `macos-alias`), all MIT licensed, so **it needs nothing besides Xcode's command-line tools**: no Node, no npm, on Apple Silicon and Intel Macs alike. It runs the same steps as appdmg with the same macOS tools (`hdiutil`, `ditto`, `tiffutil`) and writes the window layout directly into the DMG's `.DS_Store`, without scripting the Finder, so it works on allsupported macOS version and needs no Automation permission. The log shows each step as appdmg does (`[ 1/13] Looking for target…` … `[13/13] Finalizing image…`).
+DMGBuildNotarize now includes a Swift port of `appdmg (0.6.6)` and of the two packages that write the window layout (`ds-store` and `macos-alias`), all MIT licensed, so **it needs nothing besides Xcode's command-line tools**: no Node, no npm, on Apple Silicon and Intel Macs alike. It runs the same steps as appdmg with the same macOS tools (`hdiutil`, `ditto`, `tiffutil`) and writes the window layout directly into the DMG's `.DS_Store`, without scripting the Finder, so it works on all supported macOS version and needs no Automation permission. The log shows each step as appdmg does (`[ 1/13] Looking for target…` … `[13/13] Finalizing image…`).
 
 The background of the DMG's Finder window is transparent to avoid issues with the vertical scroll bar when the path bar (or other) is shown or hidden; this ensures that the DMG window maintains its appearance regardless of which bars are displayed or hidden in the Finder.
 
