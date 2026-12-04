@@ -3,20 +3,26 @@
     <channel>
         <title>DMGBuildNotarize</title>
         <item>
-            <title>Version 1.6.0</title>
+            <title>Version 1.6.1</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in DMGBuildNotarize 1.6.1</h3>
+				<ul>
+					<li>Add Sparkle updater system (Swift Package Manager)</li>
+					<li>Add scripts to automate the creation of releases and the publishing of DMGs</li>
+				</ul>
 				<h3>What's New in DMGBuildNotarize 1.6.0</h3>
 				<ul>
 					<li>App is notarized by Apple</li>
 				</ul>
 			]]></description>
-            <sparkle:version>0160</sparkle:version>
-            <sparkle:shortVersionString>1.6.0</sparkle:shortVersionString>
+            <sparkle:version>0161</sparkle:version>
+            <sparkle:shortVersionString>1.6.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.6</sparkle:minimumSystemVersion>
-            <pubDate>Sun, 29 Nov 2026 18:16:17 +0000</pubDate>
+            <pubDate>Fri, 04 Dec 2026 14:19:06 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/DMGBuildNotarize/releases/download/1.6.0/DMGBuildNotarize-1.6.0.dmg"
-                length="3591918"
+                url="https://github.com/perez987/DMGBuildNotarize/releases/download/1.6.1/DMGBuildNotarize-1.6.1.dmg"
+                length="4472482"
+                sparkle:edSignature="XqPwXAl/8kj3VuaT0ibrmzvnyncxv57c5+COdKsCmJBp/mfKdMVcmpJmiMMGio1S8iMuFQWEbnP/FIWjy1agDw=="
                 type="application/octet-stream"
             />
         </item>
