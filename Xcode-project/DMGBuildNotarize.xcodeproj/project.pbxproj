@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		D9C5A0032FF1000100A1B2C3 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = D9C5A0022FF1000100A1B2C3 /* Sparkle */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		D960019D3028636B0009A836 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -21,9 +25,22 @@
 		D960019C3028636B0009A836 /* DMGBuildNotarizeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DMGBuildNotarizeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		D9C5A0042FF1000100A1B2C3 /* Exceptions for "DMGBuildNotarize" folder in "DMGBuildNotarize" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = D960018E302863690009A836 /* DMGBuildNotarize */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		D9600191302863690009A836 /* DMGBuildNotarize */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				D9C5A0042FF1000100A1B2C3 /* Exceptions for "DMGBuildNotarize" folder in "DMGBuildNotarize" target */,
+			);
 			path = DMGBuildNotarize;
 			sourceTree = "<group>";
 		};
@@ -39,6 +56,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D9C5A0032FF1000100A1B2C3 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -90,6 +108,7 @@
 			);
 			name = DMGBuildNotarize;
 			packageProductDependencies = (
+				D9C5A0022FF1000100A1B2C3 /* Sparkle */,
 			);
 			productName = DMGBuildNotarize;
 			productReference = D960018F302863690009A836 /* DMGBuildNotarize.app */;
@@ -150,6 +169,9 @@
 			);
 			mainGroup = D9600186302863690009A836;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				D9C5A0012FF1000100A1B2C3 /* XCRemoteSwiftPackageReference "Sparkle" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = D9600190302863690009A836 /* Products */;
 			projectDirPath = "";
@@ -334,12 +356,13 @@
 				CODE_SIGN_ENTITLEMENTS = DMGBuildNotarize/DMGBuildNotarize.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 0160;
+				CURRENT_PROJECT_VERSION = 0161;
 				DEVELOPMENT_TEAM = ER43ZD2S4U;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = DMGBuildNotarize/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "@2026 James Pirruccello\n@2026 Perez987";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -347,7 +370,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.6;
-				MARKETING_VERSION = 1.6.0;
+				MARKETING_VERSION = 1.6.1;
 				PRODUCT_BUNDLE_IDENTIFIER = carbocation.DMGBuildNotarize;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -368,12 +391,13 @@
 				CODE_SIGN_ENTITLEMENTS = DMGBuildNotarize/DMGBuildNotarize.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 0160;
+				CURRENT_PROJECT_VERSION = 0161;
 				DEVELOPMENT_TEAM = ER43ZD2S4U;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = DMGBuildNotarize/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "@2026 James Pirruccello\n@2026 Perez987";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -381,7 +405,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.6;
-				MARKETING_VERSION = 1.6.0;
+				MARKETING_VERSION = 1.6.1;
 				PRODUCT_BUNDLE_IDENTIFIER = carbocation.DMGBuildNotarize;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -467,6 +491,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		D9C5A0012FF1000100A1B2C3 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.9.4;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		D9C5A0022FF1000100A1B2C3 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D9C5A0012FF1000100A1B2C3 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = D9600187302863690009A836 /* Project object */;
 }

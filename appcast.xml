@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+    <channel>
+        <title>DMGBuildNotarize</title>
+        <item>
+            <title>Version 1.6.0</title>
+            <description xml:lang="en"><![CDATA[
+				<h3>What's New in DMGBuildNotarize 1.6.0</h3>
+				<ul>
+					<li>App is notarized by Apple</li>
+				</ul>
+			]]></description>
+            <sparkle:version>0160</sparkle:version>
+            <sparkle:shortVersionString>1.6.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.6</sparkle:minimumSystemVersion>
+            <pubDate>Sun, 29 Nov 2026 18:16:17 +0000</pubDate>
+            <enclosure
+                url="https://github.com/perez987/DMGBuildNotarize/releases/download/1.6.0/DMGBuildNotarize-1.6.0.dmg"
+                length="3591918"
+                type="application/octet-stream"
+            />
+        </item>
+    </channel>
+</rss>

@@ -117,3 +117,6 @@
 "Notarize" = "Notariser";
 "Staple ticket" = "Joindre le ticket";
 "Verify" = "Vérifier";
+
+/* App menu — Sparkle */
+"Check for Updates…" = "Rechercher des mises à jour…";

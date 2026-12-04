@@ -199,6 +199,20 @@ To run the tests:
 xcodebuild test -project DMGBuildNotarize.xcodeproj -scheme DMGBuildNotarize
 ```
 
+## Updates
+
+DMGBuildNotarize checks for new versions with [Sparkle](https://sparkle-project.org). Use **DMGBuildNotarize > Check for Updates…** to check now; otherwise Sparkle asks on the second launch whether to check automatically (once a week).
+
+## Releasing (maintainers)
+
+`Scripts/release.sh` archives the app, signs it with Developer ID, notarizes it and builds a signed, notarized and stapled `Distribute/DMGBuildNotarize-<version>.dmg`. The DMG is made with the app's own Swift port of appdmg, so it looks the same as the DMGs the app builds; no Node or npm needed. Then:
+
+```sh
+RELEASE_NOTES=$'First change\nSecond change' ./Scripts/publish.sh
+```
+
+creates the GitHub Release and updates the Sparkle feed (`appcast.xml`) and `Releases-changelog.md`. Raise `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` before each release. Both scripts explain their requirements at the top.
+
 ## Notes
 
 Notarization still goes through Apple. That means the Apple account, certificate, app signature, and notarization profile all need to be valid.

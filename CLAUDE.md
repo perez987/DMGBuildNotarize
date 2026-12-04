@@ -4,7 +4,7 @@ Guidance for agents working in this repository.
 
 ## What it is
 
-DMGBuildNotarize is a macOS SwiftUI app (macOS 14.6+, Swift 5 with default MainActor isolation, no third-party dependencies). It turns a Developer ID–signed `.app` into a signed, notarized and stapled DMG: validate app → validate notary profile → build DMG → sign → notarize → staple → verify (`PackagingStage`, run by `PackagingPipeline`).
+DMGBuildNotarize is a macOS SwiftUI app (macOS 14.6+, Swift 5 with default MainActor isolation; one SPM dependency: Sparkle, for app updates). It turns a Developer ID–signed `.app` into a signed, notarized and stapled DMG: validate app → validate notary profile → build DMG → sign → notarize → staple → verify (`PackagingStage`, run by `PackagingPipeline`).
 
 The DMG is built with a built-in Swift port of `appdmg` (LinusU/node-appdmg), the same code as in the sibling project NotarizeDMG. Needs no Node/npm.
 
@@ -15,11 +15,17 @@ There is **no Finder/AppleScript path and no create-dmg path** any more. Both we
 ```
 README.md                          User docs (English)
 Images/                            README screenshots
+Releases-changelog.md              Release history (publish.sh adds an entry per release)
+appcast.xml                        Sparkle feed read by SUFeedURL (rewritten by Scripts/publish.sh)
+Scripts/                           release.sh, publish.sh, make-dmg.swift, update-feed.py (see Releasing)
+Distribute/                        DMGs built by release.sh (git-ignored)
 Xcode-project/
   DMGBuildNotarize.xcodeproj       Scheme DMGBuildNotarize; targets DMGBuildNotarize and DMGBuildNotarizeTests
                                    (file-system synchronized groups: new files are picked up automatically)
   DMGBuildNotarize/
-    App/                           @main
+    App/                           @main, incl. the "Check for Updates…" menu command
+    Info.plist                     Sparkle keys only (SUFeedURL, SUPublicEDKey, …); merged with the generated Info.plist,
+                                   excluded from the synchronized group's resources
     Model/                         AppBundleInfo, PackagingJob, PackagingStage, SigningIdentity, AppLanguage
     Services/
       PackagingPipeline.swift      The whole workflow, one stage after another
@@ -30,6 +36,7 @@ Xcode-project/
         DSStoreWriter.swift        Swift port of ds-store + macos-alias (.DS_Store and background alias)
         DMGWindowDesign.swift      Arrow layout (read from appdmg.json) and the transparent arrow PNGs
         appdmg.json                The DMG window spec (bundled resource, same for every DMG)
+      UpdaterController.swift      Wraps Sparkle's SPUStandardUpdaterController
       ProcessRunner, SigningClient, NotaryClient, AppValidator, CredentialSetupService
     Stores/                        AppSettings (UserDefaults + Keychain), PackagingController (main window state)
     Views/                         ContentView, SettingsView (incl. the DMG Window card), CredentialSetupSheet, …
@@ -55,9 +62,25 @@ xcodebuild test -project DMGBuildNotarize.xcodeproj -scheme DMGBuildNotarize -de
 
 `testBuildDmgCreatesStyledImage` builds a real DMG from a fixture app with `hdiutil` (no notarization).
 
+## Sparkle updates
+
+- `UpdaterController` (Services) wraps `SPUStandardUpdaterController` (Sparkle SPM package, minimum 2.9.4; `Package.resolved` pins 2.10.1) and publishes `canCheckForUpdates`; `DMGBuildNotarizeApp` adds "Check for Updates…" after "About" in the app menu.
+- `SUFeedURL` is `appcast.xml` on `main` of perez987/DMGBuildNotarize (raw.githubusercontent.com). `SUPublicEDKey` is the same EdDSA key as About This Hack and the user's other apps (private key in the login keychain, account `ed25519`). The app is not sandboxed, so no Sparkle XPC entitlements are needed.
+- `CURRENT_PROJECT_VERSION` is the build number Sparkle compares (`0160` for 1.6.0); raise it with every release.
+
+## Releasing
+
+Same workflow as About This Hack (`Scripts/` there), adapted to this repository:
+
+1. Raise `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` (e.g. 1.6.1 / 0161) in the project; commit and push.
+2. `./Scripts/release.sh` stops if release `<version>` already exists on GitHub, if `appcast.xml` announces a higher build, or if there are uncommitted changes (`ALLOW_DIRTY=1` builds a test DMG that can't be published; `DMG_ONLY=1` reuses the notarized app in the cache). It archives, exports with Developer ID, notarizes and staples the app, then builds `Distribute/DMGBuildNotarize-<version>.dmg` with the app's own appdmg port: it compiles `Scripts/make-dmg.swift` together with `Services/Appdmg/*.swift` (`swiftc -parse-as-library -default-isolation MainActor`) and uses `Services/Appdmg/appdmg.json`, so the release DMG looks exactly like the DMGs the app makes, without Node/npm. Then it signs, notarizes and staples the DMG and writes `<dmg>.commit`. Work folder: `~/Library/Caches/DMGBuildNotarizeRelease` (its DerivedData holds Sparkle's `sign_update`).
+3. `RELEASE_TITLE='Summary' RELEASE_NOTES=$'First change\nSecond change' ./Scripts/publish.sh` requires a clean `main` equal to `origin/main`, creates the GitHub Release tagged on the DMG's commit, signs the DMG for Sparkle, updates `appcast.xml` and `Releases-changelog.md` (via `Scripts/update-feed.py`), commits and pushes them, and checks the DMG URL downloads. Run again after a failure half way, it finishes the job.
+
+Conventions: tags and release titles are the plain version (`1.6.1`, no `v`); the asset is `DMGBuildNotarize-<version>.dmg`; `appcast.xml` has a single `<item>` whose description keeps the "What's New" history, newest first; don't edit its enclosure or version fields by hand. Keep `make-dmg.swift` compiling whenever `Services/Appdmg/` changes.
+
 ## Conventions and cautions
 
 - User-visible strings use `String(localized:)` / `LocalizedStringKey`; add every new key to all five `Localizable.strings` and check them with `plutil -lint`. The Spanish file says "el DMG".
 - Log messages in the pipeline are English only (not localized).
-- Never run a real notarization (`notarytool submit`) or push/publish without the user's explicit OK: it uses their Apple credentials and is outward-facing.
+- Never run a real notarization (`notarytool submit`), `Scripts/release.sh`, `Scripts/publish.sh` or push/publish without the user's explicit OK: it uses their Apple credentials and is outward-facing.
 - The user writes in Spanish; reply in Spanish.
